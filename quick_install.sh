@@ -83,7 +83,7 @@ if ! already_present assets/FLAME2020/generic_model.pkl; then
     'https://download.is.tue.mpg.de/download.php?domain=flame&sfile=FLAME2020.zip&resume=1' \
     -O "$work_dir/FLAME2020.zip" || die "FLAME download failed. Check your registered account."
   unzip -tq "$work_dir/FLAME2020.zip" >/dev/null || die "FLAME did not return a valid ZIP archive. Check your credentials."
-  unzip -oq "$work_dir/FLAME2020.zip" -d assets/FLAME2020/
+  unzip -ojq "$work_dir/FLAME2020.zip" -d assets/FLAME2020/
   [[ -s assets/FLAME2020/generic_model.pkl ]] || die "FLAME archive is missing generic_model.pkl."
 fi
 
