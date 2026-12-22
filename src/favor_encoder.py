@@ -379,7 +379,8 @@ class FavorEncoder(nn.Module):
 
 def load_favor_encoder(encoder, checkpoint):
     """Load the 'smirk_encoder.*' weights of a FAVOR checkpoint into a FavorEncoder.
-    The frozen wav2vec 2.0 is not stored in the checkpoint; it is loaded from WAV2VEC2_PATH when the encoder is built."""
+    Checkpoints may omit frozen wav2vec 2.0 weights, which are loaded from
+    WAV2VEC2_PATH when the encoder is built."""
     if 'state_dict' in checkpoint and isinstance(checkpoint['state_dict'], dict):
         checkpoint = checkpoint['state_dict']
     ignored_legacy_heads = (
@@ -391,6 +392,21 @@ def load_favor_encoder(encoder, checkpoint):
         for k, v in checkpoint.items()
         if k.startswith('smirk_encoder.') and not k.startswith(ignored_legacy_heads)
     }
+    # Newer PyTorch weight_norm checkpoints use parametrization names, while
+    # PyTorch 2.0's torchaudio model expects the same tensors as weight_g/v.
+    current_keys = encoder.state_dict().keys()
+    for key in list(state_dict):
+        for source, target in (
+            ('parametrizations.weight.original0', 'weight_g'),
+            ('parametrizations.weight.original1', 'weight_v'),
+        ):
+            if key.endswith(source):
+                compatible_key = key[:-len(source)] + target
+                if key not in current_keys and compatible_key in current_keys:
+                    if compatible_key in state_dict:
+                        raise RuntimeError(f'Duplicate checkpoint weight: {compatible_key}')
+                    state_dict[compatible_key] = state_dict.pop(key)
+                break
     missing, unexpected = encoder.load_state_dict(state_dict, strict=False)
     missing = [k for k in missing if not k.startswith('expression_encoder.audio_encoder.')]
     if missing or unexpected:
