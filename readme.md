@@ -4,7 +4,7 @@ Official PyTorch implementation of the [WACV 2027](https://wacv.thecvf.com/) pap
 
 Angeliki Tsinouka, George Retsinas, Petros Maragos, Panagiotis P. Filntisis
 
-**Paper:** arXiv link coming soon | **[Models](https://huggingface.co/atsinouka/favor)** | **FAVOR-bench:** link coming soon
+**[Paper](https://arxiv.org/abs/2612.24746)** | **[Models](https://huggingface.co/atsinouka/favor)** | **FAVOR-bench:** link coming soon
 
 <p align="center">
   <img src="assets/favor_teaser.png" alt="FAVOR reconstructs facial geometry under real-world occlusions" width="100%">
