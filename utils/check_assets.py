@@ -98,14 +98,20 @@ def main():
                 print('MISSING dataset.occluders_root')
                 missing.append('dataset.occluders_root')
             else:
-                for directory in ['hand_sample', 'hand_sample_mask', 'object_image_sr', 'object_image_x4']:
-                    relative = Path(config.dataset.occluders_root) / directory
-                    path = ROOT / relative
-                    if path.is_dir() and any(item.is_file() for item in path.iterdir()):
-                        print(f'OK      {relative}/')
+                import sys
+                sys.path.insert(0, str(ROOT))
+                from datasets.occlusions import OCCLUDER_DIRS
+                occluders_root = Path(config.dataset.occluders_root)
+                for category, candidates in OCCLUDER_DIRS.items():
+                    for directories in candidates:
+                        paths = [ROOT / occluders_root / directory for directory in directories]
+                        if all(path.is_dir() and any(item.is_file() for item in path.iterdir()) for path in paths):
+                            print(f'OK      {category}: ' + ', '.join(f'{occluders_root / d}/' for d in directories))
+                            break
                     else:
-                        print(f'MISSING {relative}/ (nonempty directory required)')
-                        missing.append(str(relative))
+                        names = ' or '.join(' + '.join(f'{d}/' for d in directories) for directories in candidates)
+                        print(f'MISSING {category} occluders in {occluders_root}/: {names} (nonempty directories required)')
+                        missing.append(f'{category} occluders')
 
     if missing:
         raise SystemExit(f'Asset check failed: {len(missing)} missing or invalid requirement(s).')

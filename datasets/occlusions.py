@@ -14,11 +14,27 @@ import imutils
 import numpy as np
 
 
-# sub-folders of the NatOcc occluder data: category -> (image dir, mask dir)
+# sub-folders of the NatOcc occluder data: category -> accepted (image dir, mask dir) names, first found is used.
+# '11k-hands_img'/'11k-hands_mask' is the layout of the NatOcc README.
 OCCLUDER_DIRS = {
-    'hands': ('hand_sample', 'hand_sample_mask'),
-    'objects': ('object_image_sr', 'object_image_x4'),
+    'hands': [('11k-hands_img', '11k-hands_mask'), ('hand_sample', 'hand_sample_mask')],
+    'objects': [('object_image_sr', 'object_image_x4')],
 }
+
+
+def find_occluder_dirs(occluders_root):
+    """Return {category: (image dir, mask dir)} for the folder names present under occluders_root."""
+    found = {}
+    for category, candidates in OCCLUDER_DIRS.items():
+        for img_dir, mask_dir in candidates:
+            img_dir, mask_dir = os.path.join(occluders_root, img_dir), os.path.join(occluders_root, mask_dir)
+            if os.path.isdir(img_dir) and os.path.isdir(mask_dir):
+                found[category] = (img_dir, mask_dir)
+                break
+        else:
+            names = ' or '.join(f'{i}/ + {m}/' for i, m in candidates)
+            raise FileNotFoundError(f'No {category} occluders in {occluders_root}: expected {names}')
+    return found
 
 occl_cache = None
 
@@ -56,9 +72,7 @@ class OccluderList:
 def build_occl_cache(occluders_root):
     """Index occluder files per category; images are decoded when first sampled."""
     cache = {}
-    for category, (img_dir, mask_dir) in OCCLUDER_DIRS.items():
-        img_dir = os.path.join(occluders_root, img_dir)
-        mask_dir = os.path.join(occluders_root, mask_dir)
+    for category, (img_dir, mask_dir) in find_occluder_dirs(occluders_root).items():
         pairs = []
         for fname in sorted(os.listdir(img_dir)):
             mask_path = os.path.join(mask_dir, os.path.splitext(fname)[0] + '.png')

@@ -90,20 +90,30 @@ python datasets/preprocess_scripts/create_dataset_lists.py --dataset lrs3 \
 
 This writes `datasets/lists/lrs3_lists.json` with the train, validation and test splits used in the paper, the paths that `configs/config_pretrain.yaml` and `configs/config_train.yaml` expect. Clips with a missing WAV or landmark file are left out; add `--skip_wrong_fps` to also leave out videos that are not 25 fps.
 
-Synthetic training occlusions use the hand and object assets from [NatOcc](https://github.com/kennyvoo/face-occlusion-generation). Place them under:
+Synthetic training occlusions use the hand and object occluders of [NatOcc](https://github.com/kennyvoo/face-occlusion-generation). From the [NatOcc Google Drive](https://drive.google.com/drive/folders/15nZETWlGMdcKY6aHbchRsWkUI42KTNs5?usp=sharing), download the 11k Hands masks and the COCO object images and masks; download the hand images from [11k Hands](https://sites.google.com/view/11khands). Place them as follows (each image is paired with the mask of the same name; images without a mask are ignored):
 
 ```text
 datasets/face_occlusion_generation/dataset/
+├── 11k-hands_img/      Hand_0000002.jpg, ...
+├── 11k-hands_mask/     Hand_0000002.png, ...
+├── object_image_sr/    {object}.jpg
+└── object_image_x4/    {object}.png
 ```
 
-The lip-reading supervision requires the pretrained `LRS3_V_WER32.3` model from [Visual Speech Recognition for Multiple Languages](https://github.com/mpc001/Visual_Speech_Recognition_for_Multiple_Languages):
+The lip-reading supervision requires the pretrained `LRS3_V_WER32.3` model from [Visual Speech Recognition for Multiple Languages](https://github.com/mpc001/Visual_Speech_Recognition_for_Multiple_Languages). Download [`LRS3_V_WER32.3.zip`](https://drive.google.com/file/d/1yHd4QwC7K_9Ro2OM_hC7pKUT2URPvm_f/view) (linked by the [SPECTRE training-data script](https://github.com/filby89/spectre/blob/master/get_training_data.sh)) and extract it into `assets/` (`unzip LRS3_V_WER32.3.zip -d assets/`), so that these files exist:
 
 ```text
 assets/LRS3_V_WER32.3/model.pth
 assets/LRS3_V_WER32.3/model.json
 ```
 
-Both files are available in the `LRS3_V_WER32.3.zip` archive linked by the [SPECTRE training-data script](https://github.com/filby89/spectre/blob/master/get_training_data.sh).
+If Google Drive reports too many downloads, try again later or download the file in a browser.
+
+Check that all training assets are in place with:
+
+```bash
+python utils/check_assets.py --mode train
+```
 
 </details>
 
