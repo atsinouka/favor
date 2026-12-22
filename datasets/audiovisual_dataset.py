@@ -58,6 +58,7 @@ class AudioVisualDataset(torch.utils.data.Dataset):
 
         self.video_fps = 25
         self.audio_sample_rate = 16000
+        self.skipped_paths = set()
 
         self.transform = A.Compose([
                 # color ones
@@ -261,8 +262,12 @@ class AudioVisualDataset(torch.utils.data.Dataset):
             if mica_images is not None:
                 result['img_mica'] = mica_images
             return result
-        except InvalidMediaFormatError:
-            raise
+        except InvalidMediaFormatError as e:
+            # Skip clips that are not 25 fps video / 16 kHz audio; warn once per file.
+            if sample['source_path'] not in self.skipped_paths:
+                self.skipped_paths.add(sample['source_path'])
+                print(f'Skipping sample {index}: {e}')
+            return None
         except Exception as e:
             print(e)
             print('Error fetching sample:', index, sample)

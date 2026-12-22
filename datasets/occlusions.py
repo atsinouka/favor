@@ -34,16 +34,37 @@ def get_occluderNmask(img_path, mask_path):
     return occluder_img[y:y + h, x:x + w], occluder_mask[y:y + h, x:x + w]
 
 
+class OccluderList:
+    """Occluder image/mask pairs, decoded on first use; keeps at most `max_cache` decoded pairs in memory."""
+    def __init__(self, pairs, max_cache=128):
+        self.pairs = pairs
+        self.max_cache = max_cache
+        self.cache = {}
+
+    def __len__(self):
+        return len(self.pairs)
+
+    def __getitem__(self, index):
+        index = int(index)
+        if index not in self.cache:
+            if len(self.cache) >= self.max_cache:
+                self.cache.pop(next(iter(self.cache)))  # drop the oldest entry
+            self.cache[index] = get_occluderNmask(*self.pairs[index])
+        return self.cache[index]
+
+
 def build_occl_cache(occluders_root):
-    print('Starting occlusion caching...')
-    cache = {category: [] for category in OCCLUDER_DIRS}
+    """Index occluder files per category; images are decoded when first sampled."""
+    cache = {}
     for category, (img_dir, mask_dir) in OCCLUDER_DIRS.items():
         img_dir = os.path.join(occluders_root, img_dir)
         mask_dir = os.path.join(occluders_root, mask_dir)
-        for fname in os.listdir(img_dir):
+        pairs = []
+        for fname in sorted(os.listdir(img_dir)):
             mask_path = os.path.join(mask_dir, os.path.splitext(fname)[0] + '.png')
             if os.path.exists(mask_path):
-                cache[category].append(get_occluderNmask(os.path.join(img_dir, fname), mask_path))
+                pairs.append((os.path.join(img_dir, fname), mask_path))
+        cache[category] = OccluderList(pairs)
     print('Found occluders:', {category: len(items) for category, items in cache.items()})
     return cache
 
