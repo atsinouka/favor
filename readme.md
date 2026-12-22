@@ -19,7 +19,7 @@ Angeliki Tsinouka, George Retsinas, Petros Maragos, Panagiotis P. Filntisis
 This repository provides:
 
 - A framework for 4D face reconstruction under occlusions, including training and inference.
-- Resources for two benchmark evaluation: [FAVOR-bench](https://huggingface.co/datasets/atsinouka/FAVOR-bench), containing talking-face videos with real physical occlusions and corresponding per-frame 3D reference meshes; and code for generating VOCASET-occl by adding realistic synthetic occlusions to [VOCASET](https://voca.is.tue.mpg.de/).
+- Resources for two benchmark evaluation: FAVOR-bench (link coming soon), containing talking-face videos with real physical occlusions and corresponding per-frame 3D reference meshes; and code for generating VOCASET-occl by adding realistic synthetic occlusions to [VOCASET](https://voca.is.tue.mpg.de/).
 
 ## Installation
 
@@ -64,7 +64,7 @@ python demo_video.py \
 <summary><strong>Dataset Preparation</strong></summary>
 
 
-Unified FAVOR training uses [LRS3](https://www.robots.ox.ac.uk/~vgg/data/lip_reading/), [MEAD](https://github.com/uniBruce/Mead), and [ViCo](https://vico-challenge.github.io/).
+Unified FAVOR training uses [LRS3](https://www.robots.ox.ac.uk/~vgg/data/lip_reading/), [MEAD](https://github.com/uniBruce/Mead), and [ViCo](https://vico-challenge.github.io/). Pretraining uses LRS3, MEAD, and [CelebV-Text](https://celebv-text.github.io/), and both stages validate on CelebV-Text, MEAD, and LRS3.
 
 Prepare 25 fps videos and 16 kHz WAV files, then generate FAN and MediaPipe landmarks:
 
