@@ -139,7 +139,19 @@ The paper introduces two benchmarks for evaluation:
 
 - **FAVOR-bench:** a dataset recorded in our laboratory, comprising 336 talking-face sequences from 24 participants and containing both clean recordings and recordings with real physical mouth occlusions. The sequences were captured using a multiview setup with one frontal and four side-view RGB-D cameras, with corresponding per-frame 3D reference meshes. Available on [Hugging Face](https://huggingface.co/datasets/atsinouka/FAVOR-bench).
 - **VOCASET-occl:** frontal-view VOCASET sequences of frontal camera augmented with realistic synthetic hand and microphone occlusions. Every sequence contains a deterministic occlusion applied to 50–100% of its frames, with subtle motion around the occluder's initial position.
-  First, download VOCASET and then generate VOCASET-occl from the repository root:
+  First, download the VOCASET image sequences, registered meshes, and audio, and arrange them in one folder per subject, with each sentence's audio next to its folder and its frontal images (camera `26_C`) and meshes together inside it:
+
+  ```text
+  VOCASET/
+  └── FaceTalk_170725_00137_TA/
+      ├── sentence01.wav
+      └── sentence01/
+          ├── sentence01.000001.26_C.jpg
+          ├── sentence01.000001.ply
+          └── ...
+  ```
+
+  Then generate VOCASET-occl from the repository root (add `--max-sentences-per-subject 1` for a quick first try):
 
   ```bash
   python datasets/preprocess_scripts/generate_vocaset_occl.py \
