@@ -4,7 +4,7 @@ Official PyTorch implementation of the [WACV 2027](https://wacv.thecvf.com/) pap
 
 Angeliki Tsinouka, George Retsinas, Petros Maragos, Panagiotis P. Filntisis
 
-**[Paper](https://arxiv.org/abs/2612.24746)** | **[Models](https://huggingface.co/atsinouka/favor)** | **FAVOR-bench:** link coming soon
+**[Paper](https://arxiv.org/abs/2612.24746)** | **[Models](https://huggingface.co/atsinouka/favor)** | **[FAVOR-bench](https://huggingface.co/datasets/atsinouka/FAVOR-bench)**
 
 <p align="center">
   <img src="assets/favor_teaser.png" alt="FAVOR reconstructs facial geometry under real-world occlusions" width="100%">
@@ -19,7 +19,7 @@ Angeliki Tsinouka, George Retsinas, Petros Maragos, Panagiotis P. Filntisis
 This repository provides:
 
 - A framework for 4D face reconstruction under occlusions, including training and inference.
-- Resources for two benchmark evaluation: FAVOR-bench (link coming soon), containing talking-face videos with real physical occlusions and corresponding per-frame 3D reference meshes; and code for generating VOCASET-occl by adding realistic synthetic occlusions to [VOCASET](https://voca.is.tue.mpg.de/).
+- Resources for two benchmark evaluation: [FAVOR-bench](https://huggingface.co/datasets/atsinouka/FAVOR-bench), containing talking-face videos with real physical occlusions and corresponding per-frame 3D reference meshes; and code for generating VOCASET-occl by adding realistic synthetic occlusions to [VOCASET](https://voca.is.tue.mpg.de/).
 
 ## Installation
 
@@ -131,7 +131,7 @@ NUMBA_CUDA_USE_NVIDIA_BINDING=1 python train.py configs/config_train.yaml train.
 
 The paper introduces two benchmarks for evaluation:
 
-- **FAVOR-bench:** a dataset recorded in our laboratory, comprising 336 talking-face sequences from 24 participants and containing both clean recordings and recordings with real physical mouth occlusions. The sequences were captured using a multiview setup with one frontal and four side-view RGB-D cameras, with corresponding per-frame 3D reference meshes. A Hugging Face dataset link will be added after release.
+- **FAVOR-bench:** a dataset recorded in our laboratory, comprising 336 talking-face sequences from 24 participants and containing both clean recordings and recordings with real physical mouth occlusions. The sequences were captured using a multiview setup with one frontal and four side-view RGB-D cameras, with corresponding per-frame 3D reference meshes. Available on [Hugging Face](https://huggingface.co/datasets/atsinouka/FAVOR-bench).
 - **VOCASET-occl:** frontal-view VOCASET sequences of frontal camera augmented with realistic synthetic hand and microphone occlusions. Every sequence contains a deterministic occlusion applied to 50–100% of its frames, with subtle motion around the occluder's initial position.
   First, download VOCASET and then generate VOCASET-occl from the repository root:
 
