@@ -47,6 +47,8 @@ export NUMBA_CUDA_USE_NVIDIA_BINDING=1
 
 Keep `NUMBA_CUDA_USE_NVIDIA_BINDING=1` in training terminals and Slurm scripts. [Numba supports these NVIDIA bindings](https://numba.readthedocs.io/en/0.60.0/cuda/overview.html#cuda-bindings); its older ctypes bindings can crash when querying a CUDA context with newer drivers. The CUDA 11.7 toolkit supplies Numba's NVVM compiler and libdevice; installing PyTorch's CUDA runtime alone does not supply these. Numba prefers the toolkit in the Conda environment. For a separate toolkit installation, set `CUDA_HOME` to its root before launching Python.
 
+The FAVOR checkpoint loader supports the newer PyTorch weight-normalization parameter names present in the published checkpoint and maps them to the names expected by PyTorch 2.0.1. The stored tensor values are preserved, so no manual checkpoint conversion is required.
+
 Decord 0.6.0's upstream Linux wheel has an internal CPython 3.6 tag despite its `py3` filename. `pip check` can consequently report `decord 0.6.0 is not supported on this platform`; this is an upstream wheel-metadata issue. Video decoding is checked separately during runtime verification. Any other dependency conflicts should be resolved.
 
 Download the required models and assets with:
@@ -175,11 +177,35 @@ python train.py configs/config_pretrain.yaml train.log_path=logs/pretrain
 
 ### FAVOR training
 
-The  training configuration use both audio and visual modality and initializes the pose and shape branches from `pretrain.pt`. These encoders remain frozen, while only the audio-visual expression branch is trained.
+The training configuration uses both audio and visual modalities and initializes the pose and shape branches from `pretrain.pt`. These branches remain frozen while the audio-visual expression branch is trained.
 
 ```bash
 python train.py configs/config_train.yaml train.log_path=logs/train
 ```
+
+The supplied configurations use these settings:
+
+| Setting | Pretraining | FAVOR training |
+| --- | --- | --- |
+| Epochs | 50 | 10 |
+| Configured learning rate | `1e-3` | `1e-3` |
+| Initial encoder learning rate after internal scaling | `0.00025` | `0.00025` |
+| Expression regularization weight | `1e-2` | `1e-3` |
+| VGG perceptual loss weight | Not used | `0.1` |
+
+Both trainers multiply the configured learning rate by `0.25`. FAVOR's landmark Soft-DTW term is divided by `2000` before applying the overall landmark loss weight of `100`, giving it an effective coefficient of `0.05`. These values describe the current configurations and implementation.
+
+## Verification
+
+Run the checkpoint compatibility tests from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+These tests check loading both checkpoint naming formats, equivalent predictions, and rejection of missing or unexpected required weights.
+
+Release smoke checks also passed from a clean local Git clone with the documented PyTorch version on an NVIDIA L40S: public model downloads, demo output with audio, pretraining optimizer updates, all three FAVOR modality modes, validation, and checkpoint save/reload. The checks used existing registered FLAME assets, lip-reader weights, prepared MEAD data, and representative NatOcc image/mask pairs. They used small batches and short clips; full 50-epoch training and reproduction of the paper's benchmark results were not rerun as part of these checks.
 
 ## Benchmarks
 
