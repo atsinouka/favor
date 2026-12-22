@@ -78,21 +78,17 @@ python datasets/preprocess_scripts/apply_fan_to_dataset.py \
   --output PATH_TO_FAN_LANDMARKS
 ```
 
-FAN preprocessing requires the iBUG face detection and face alignment packages; follow the [upstream installation instructions](https://github.com/hhj1897/face_alignment). Each entry in a dataset list must contain:
+FAN preprocessing requires the iBUG face detection and face alignment packages; follow the [upstream installation instructions](https://github.com/hhj1897/face_alignment). Then create the dataset lists. Run the script once per dataset (`lrs3`, `mead`, `celebvtext`, `vico`); the WAV and landmark files must mirror the folder layout of the videos, as produced by the two landmark scripts above:
 
-```json
-{
-  "source_path": "PATH_TO_VIDEO.mp4",
-  "wav_path": "PATH_TO_AUDIO.wav",
-  "fan_landmarks_path": "PATH_TO_FAN_LANDMARKS.npz",
-  "mediapipe_landmarks_path": "PATH_TO_MEDIAPIPE_LANDMARKS.npz",
-  "subject_id": "SUBJECT_ID",
-  "is_video": true,
-  "num_frames": 100
-}
+```bash
+python datasets/preprocess_scripts/create_dataset_lists.py --dataset lrs3 \
+  --videos PATH_TO_VIDEOS \
+  --wavs PATH_TO_WAVS \
+  --mediapipe PATH_TO_MEDIAPIPE_LANDMARKS \
+  --fan PATH_TO_FAN_LANDMARKS
 ```
 
-Store split lists as JSON dictionaries, for example `{"train": [...], "val": [...]}`, and update the paths in `configs/config_pretrain.yaml` and `configs/config_train.yaml`.
+This writes `datasets/lists/lrs3_lists.json` with the train, validation and test splits used in the paper, the paths that `configs/config_pretrain.yaml` and `configs/config_train.yaml` expect. Clips with a missing WAV or landmark file are left out; add `--skip_wrong_fps` to also leave out videos that are not 25 fps.
 
 Synthetic training occlusions use the hand and object assets from [NatOcc](https://github.com/kennyvoo/face-occlusion-generation). Place them under:
 
