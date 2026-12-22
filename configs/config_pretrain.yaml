@@ -1,0 +1,55 @@
+# Vision-only temporal pretraining used to produce pretrain.pt.
+trainer: pretrain
+resume: pretrained_models/SMIRK_em1.pt
+device: cuda:0
+image_size: 224
+K: 20
+enable_amp: true
+
+train:
+  lr: 1e-3
+  num_epochs: 50
+  batch_size: 6
+  num_workers: 12
+  log_path: logs/pretrain
+  log_losses_every: 10
+  visualize_every: 500
+  validate_every_N_epochs: 3
+  validate_every_N_samples: 10
+  save_every: 2
+  use_wandb: false
+  samples_per_epoch: 50000
+  resume_epoch: 0
+  train_scale_min: 1.2
+  train_scale_max: 1.8
+  test_scale: 1.6
+
+  optimize_pose: true
+  optimize_shape: true
+  optimize_expression: true
+
+  loss_weights:
+    landmark_loss: 100.0
+    jaw_regularization: 1e-2
+    expression_regularization: 1e-2
+    expression_smoothness: 0.1
+    shape_regularization: 0.0
+    pose_regularization: 0.1
+    mica_loss: 10.0
+
+arch:
+  num_expression: 50
+  num_shape: 300
+
+dataset:
+  occlusion_prob: 0.0
+  occluders_root: null
+  train:
+    - {name: LRS3, lists_path: datasets/lists/lrs3_lists.json, split: train, percentage: 1.0}
+    - {name: MEAD, lists_path: datasets/lists/mead_lists.json, split: train, percentage: 1.0}
+    - {name: CelebV-Text, lists_path: datasets/lists/celebvtext_lists.json, split: train, percentage: 1.0}
+  val:
+    - {name: CelebV-Text, lists_path: datasets/lists/celebvtext_lists.json, split: val}
+    - {name: MEAD, lists_path: datasets/lists/mead_lists.json, split: val, max_samples: 50}
+    - {name: LRS3, lists_path: datasets/lists/lrs3_lists.json, split: test, max_samples: 50}
+

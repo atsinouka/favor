@@ -1,0 +1,27 @@
+albumentations==1.4.24
+mediapipe==0.10.21
+numpy==1.26.4
+omegaconf==2.3.0
+opencv-contrib-python==4.9.0.80
+opencv-python-headless==4.9.0.80
+scikit-image==0.18.3
+scipy==1.13.1
+timm==0.9.16
+torch==2.0.1
+torchvision==0.15.2
+torchaudio==2.0.2
+tqdm==4.64.0
+chumpy==0.70
+gdown
+fvcore
+iopath
+huggingface_hub
+# audio-visual data and losses
+soundfile==0.13.1
+decord==0.6.0
+numba==0.60.0
+# Supported CUDA driver bindings for Numba on newer NVIDIA drivers.
+cuda-python==11.8.7
+imutils==0.5.4
+matplotlib==3.5.2
+six==1.17.0

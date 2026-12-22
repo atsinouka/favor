@@ -1,0 +1,12 @@
+logs/
+output/
+pretrained_models/
+assets/FLAME2020
+assets/face_landmarker.task
+assets/wav2vec2/
+assets/LRS3_V_WER32.3
+assets/mica.tar
+datasets/lists/
+datasets/face_occlusion_generation
+.vscode
+__pycache__/
